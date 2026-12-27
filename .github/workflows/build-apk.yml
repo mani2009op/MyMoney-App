@@ -53,7 +53,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Bump Android compileSdk and targetSdk to 35
+      - name: Patch Android SDK 35 & minSdk 23
         run: |
           python3 - << 'EOF'
           from pathlib import Path
@@ -62,11 +62,20 @@ jobs:
           for p in [Path("android/variables.gradle"), Path("android/app/build.gradle")]:
               if p.exists():
                   txt = p.read_text(encoding="utf-8")
+                  txt = re.sub(r"(minSdkVersion\s*=?\s*)\d+", r"\g<1>23", txt)
+                  txt = re.sub(r"(minSdk\s*=?\s*)\d+", r"\g<1>23", txt)
                   txt = re.sub(r"(compileSdkVersion\s*=?\s*)\d+", r"\g<1>35", txt)
                   txt = re.sub(r"(targetSdkVersion\s*=?\s*)\d+", r"\g<1>35", txt)
                   txt = re.sub(r"(compileSdk\s*=?\s*)\d+", r"\g<1>35", txt)
                   txt = re.sub(r"(targetSdk\s*=?\s*)\d+", r"\g<1>35", txt)
                   p.write_text(txt, encoding="utf-8")
+
+          gp = Path("android/gradle.properties")
+          if gp.exists():
+              gtxt = gp.read_text(encoding="utf-8")
+              if "android.suppressUnsupportedCompileSdk" not in gtxt:
+                  gtxt += "\nandroid.suppressUnsupportedCompileSdk=35\n"
+                  gp.write_text(gtxt, encoding="utf-8")
           EOF
 
       - name: Generate Custom App Icon & Splash Screen
