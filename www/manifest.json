@@ -1,0 +1,9 @@
+{
+  "name": "MyMoney — Personal Finance Manager",
+  "short_name": "MyMoney",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#2e2d26",
+  "theme_color": "#2e2d26",
+  "orientation": "portrait"
+}

@@ -1,0 +1,9 @@
+{
+  "appId": "com.omprakash.mymoney",
+  "appName": "MyMoney",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#2e2d26"
+  }
+}
