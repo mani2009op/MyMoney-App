@@ -1,9 +1,12 @@
-name: Build Signed Release APK
+name: Build Signed Release APK & OTA Bundle
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -31,11 +34,27 @@ jobs:
           echo "/usr/local/lib/android/sdk/platform-tools:/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
           yes | sdkmanager --licenses || true
 
+      - name: Build & Commit OTA Web Bundle for In-App Updates
+        run: |
+          mkdir -p ota
+          cd www && zip -r ../ota/www-bundle.zip . && cd ..
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ota/www-bundle.zip
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update OTA web bundle [skip ci]"
+            git push
+          fi
+
       - name: Install dependencies & Generate Android Project
         run: |
           npm install
           npx cap add android
           npx cap sync android
+
+      - name: Generate Custom App Icon & Splash Screen
+        run: |
+          npx capacitor-assets generate --android --assetPath assets || true
 
       - name: Configure Android Status Bar & Theme Colors
         run: |
