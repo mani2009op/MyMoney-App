@@ -27,12 +27,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK Env
+      - name: Setup Android SDK Env & SDK 35
         run: |
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> $GITHUB_ENV
           echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> $GITHUB_ENV
           echo "/usr/local/lib/android/sdk/platform-tools:/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
           yes | sdkmanager --licenses || true
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" || true
 
       - name: Build & Commit OTA Web Bundle for In-App Updates
         run: |
@@ -51,6 +52,22 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+
+      - name: Bump Android compileSdk and targetSdk to 35
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+          import re
+
+          for p in [Path("android/variables.gradle"), Path("android/app/build.gradle")]:
+              if p.exists():
+                  txt = p.read_text(encoding="utf-8")
+                  txt = re.sub(r"(compileSdkVersion\s*=?\s*)\d+", r"\g<1>35", txt)
+                  txt = re.sub(r"(targetSdkVersion\s*=?\s*)\d+", r"\g<1>35", txt)
+                  txt = re.sub(r"(compileSdk\s*=?\s*)\d+", r"\g<1>35", txt)
+                  txt = re.sub(r"(targetSdk\s*=?\s*)\d+", r"\g<1>35", txt)
+                  p.write_text(txt, encoding="utf-8")
+          EOF
 
       - name: Generate Custom App Icon & Splash Screen
         run: |
@@ -96,7 +113,7 @@ jobs:
           keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
           keyPassword: ${{ secrets.KEY_PASSWORD }}
         env:
-          BUILD_TOOLS_VERSION: "34.0.0"
+          BUILD_TOOLS_VERSION: "35.0.0"
 
       - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
