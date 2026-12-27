@@ -5,5 +5,15 @@
   "bundledWebRuntime": false,
   "android": {
     "backgroundColor": "#2e2d26"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1600,
+      "backgroundColor": "#2e2d26",
+      "showSpinner": false
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false
+    }
   }
 }

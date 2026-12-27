@@ -66,8 +66,16 @@
       top: 0;
       z-index: 10;
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
     .brand { font-style: italic; font-weight: 800; font-size: 20px; color: var(--gold); letter-spacing: 0.4px; }
+    .ver-pill {
+      font-size: 10px;
+      background: var(--card);
+      color: var(--muted);
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
     .icon-btn {
       background: transparent;
       border: none;
@@ -89,6 +97,20 @@
       border-radius: 99px;
       font-weight: 700;
       text-transform: uppercase;
+    }
+
+    /* Reminder Banner */
+    .reminder-banner {
+      margin: 10px 14px 0;
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
     }
 
     /* Summary Strip */
@@ -127,7 +149,7 @@
     }
     .empty {
       text-align: center;
-      padding: 56px 20px;
+      padding: 46px 20px;
       color: var(--muted);
     }
     .empty .ico { font-size: 40px; margin-bottom: 10px; opacity: 0.8; }
@@ -235,21 +257,22 @@
     }
     .overlay.open { display: flex; }
     .drawer {
-      width: 280px;
-      max-width: 82vw;
+      width: 285px;
+      max-width: 84vw;
       height: 100%;
       background: var(--bg-2);
-      padding: 24px 14px;
+      padding: 22px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      overflow-y: auto;
     }
     .drawer-item {
       text-align: left;
       background: transparent;
       border: none;
       color: var(--text);
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 10px;
       cursor: pointer;
       font-size: 14px;
@@ -314,7 +337,35 @@
     }
     .cat-tile.selected { border-color: var(--gold); background: var(--gold-soft); font-weight: 700; }
 
-    /* Onboarding */
+    /* Login, Onboarding & PIN Lock */
+    .login-screen {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      z-index: 55;
+      display: flex;
+      justify-content: center;
+      overflow-y: auto;
+    }
+    .login-inner {
+      width: 100%; max-width: 480px;
+      padding: 28px 20px;
+      display: flex; flex-direction: column; justify-content: center; gap: 14px;
+    }
+    .login-logo {
+      width: 68px; height: 68px; border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: var(--card);
+      display: grid; place-items: center;
+      font-size: 32px; font-weight: 900; color: var(--gold);
+      margin: 0 auto 4px;
+    }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg-2); padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
+    .auth-tab {
+      padding: 9px; border: none; border-radius: 9px;
+      background: transparent; color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--gold); color: #1c1a12; }
+
     .onboarding {
       position: fixed; inset: 0;
       background: var(--bg);
@@ -322,6 +373,27 @@
       display: flex;
       justify-content: center;
     }
+    .pin-screen {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 16px;
+    }
+    .pin-dots { display: flex; gap: 14px; margin: 6px 0; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--gold); background: transparent; }
+    .pin-dot.filled { background: var(--gold); }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 12px; margin-top: 6px; }
+    .pin-btn {
+      height: 60px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 20px; font-weight: 700; cursor: pointer;
+    }
+    .pin-btn:active { background: var(--gold-soft); color: var(--gold); }
+
     .onboarding-inner {
       width: 100%; max-width: 480px;
       padding: 24px 18px;
@@ -338,6 +410,69 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- 4-Digit PIN Lock Screen -->
+    <section id="pinScreen" class="pin-screen hidden">
+      <div class="brand" style="font-size:28px;">MyMoney</div>
+      <div style="color:var(--muted);font-size:13px;">Enter 4-digit PIN to unlock</div>
+      <div class="pin-dots">
+        <div class="pin-dot" id="pd0"></div>
+        <div class="pin-dot" id="pd1"></div>
+        <div class="pin-dot" id="pd2"></div>
+        <div class="pin-dot" id="pd3"></div>
+      </div>
+      <div id="pinError" style="color:var(--expense);font-size:12px;min-height:16px;"></div>
+      <div class="pin-pad">
+        <button class="pin-btn" onclick="pressPin('1')">1</button>
+        <button class="pin-btn" onclick="pressPin('2')">2</button>
+        <button class="pin-btn" onclick="pressPin('3')">3</button>
+        <button class="pin-btn" onclick="pressPin('4')">4</button>
+        <button class="pin-btn" onclick="pressPin('5')">5</button>
+        <button class="pin-btn" onclick="pressPin('6')">6</button>
+        <button class="pin-btn" onclick="pressPin('7')">7</button>
+        <button class="pin-btn" onclick="pressPin('8')">8</button>
+        <button class="pin-btn" onclick="pressPin('9')">9</button>
+        <button class="pin-btn" onclick="clearPin()">C</button>
+        <button class="pin-btn" onclick="pressPin('0')">0</button>
+        <button class="pin-btn" onclick="backspacePin()">⌫</button>
+      </div>
+    </section>
+
+    <!-- Login / Register Screen -->
+    <section id="loginScreen" class="login-screen hidden">
+      <div class="login-inner">
+        <div style="text-align:center;">
+          <div class="login-logo">₹</div>
+          <div class="brand" style="font-size:28px;">MyMoney</div>
+          <div style="color:var(--muted);font-size:13px;margin-top:4px;">Income First • Smart Expense Manager</div>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="tabSignIn" class="auth-tab active" onclick="switchAuthMode('signin')">Sign In</button>
+          <button id="tabSignUp" class="auth-tab" onclick="switchAuthMode('signup')">Create Account</button>
+        </div>
+
+        <div class="card" style="margin:0;">
+          <div id="authNameWrap" class="hidden">
+            <label class="field-label">Full Name</label>
+            <input id="authName" placeholder="e.g. Om Prakash" />
+          </div>
+          <label class="field-label">Email or Mobile Number</label>
+          <input id="authId" placeholder="e.g. omprakash@gmail.com or 9876543210" />
+          <label class="field-label">Password</label>
+          <input id="authPass" type="password" placeholder="Enter password" />
+          <div id="authError" style="color:var(--expense);font-size:12px;margin-top:8px;min-height:16px;"></div>
+          <button id="authSubmitBtn" class="btn" style="width:100%;margin-top:8px;" onclick="submitAuth()">SIGN IN</button>
+        </div>
+
+        <div id="savedProfilesBox" class="hidden">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Quick Login (Saved Accounts):</div>
+          <div id="savedProfilesList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <button class="btn secondary" style="width:100%;" onclick="continueAsGuest()">Continue as Guest (Offline)</button>
+      </div>
+    </section>
+
     <!-- Onboarding -->
     <section id="onboarding" class="onboarding hidden">
       <div class="onboarding-inner">
@@ -383,8 +518,9 @@
       <div class="topbar-left">
         <button class="icon-btn" onclick="openDrawer()">☰</button>
         <div class="brand">MyMoney</div>
+        <span id="appVerPill" class="ver-pill">v1.3.1</span>
       </div>
-      <div style="display:flex;align-items:center;gap:6px;">
+      <div style="display:flex;align-items:center;gap:4px;">
         <span id="filterBadge" class="filter-pill hidden">ALL</span>
         <button class="icon-btn" onclick="toggleSearch()" title="Search">🔍</button>
         <button class="icon-btn" onclick="cycleFilter()" title="Filter Type">⚲</button>
@@ -395,7 +531,16 @@
       <input id="searchInput" placeholder="Search note or category..." oninput="render()" />
     </div>
 
-    <!-- Month & Totals -->
+    <!-- Auto 7-day Backup Reminder Banner -->
+    <div id="backupBanner" class="reminder-banner hidden">
+      <div><strong>Backup Reminder:</strong> 7+ din se JSON backup nahi liya.</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn sm" onclick="exportBackup()">Backup</button>
+        <button class="btn sm secondary" onclick="snoozeBackupReminder()">Later</button>
+      </div>
+    </div>
+
+    <!-- Month & Totals (TOTAL INCOME FIRST!) -->
     <div id="monthSection">
       <div class="month-bar">
         <button class="icon-btn" onclick="shiftMonth(-1)">‹</button>
@@ -404,15 +549,15 @@
       </div>
       <div class="summary-strip">
         <div>
-          <div class="summary-label">Expense</div>
-          <div id="sumExpense" class="summary-val c-exp">₹0.00</div>
-        </div>
-        <div>
-          <div class="summary-label">Income</div>
+          <div class="summary-label">1. Total Income</div>
           <div id="sumIncome" class="summary-val c-inc">₹0.00</div>
         </div>
         <div>
-          <div class="summary-label">Balance</div>
+          <div class="summary-label">2. Expense</div>
+          <div id="sumExpense" class="summary-val c-exp">₹0.00</div>
+        </div>
+        <div>
+          <div class="summary-label">3. Remaining</div>
           <div id="sumTotal" class="summary-val c-tot">₹0.00</div>
         </div>
       </div>
@@ -437,12 +582,21 @@
   <!-- Drawer -->
   <div id="drawerOverlay" class="overlay" onclick="if(event.target===this)closeDrawer()">
     <aside class="drawer">
-      <div class="brand" style="font-size:22px;padding:6px 10px;">MyMoney</div>
+      <div style="padding:8px 10px 12px;border-bottom:1px solid var(--border);margin-bottom:4px;">
+        <div class="brand" style="font-size:22px;">MyMoney</div>
+        <div id="drawerUserInfo" style="font-size:12px;color:var(--muted);margin-top:4px;">Guest User</div>
+      </div>
+      <button class="drawer-item" onclick="closeDrawer();checkForInAppUpdate(true);">🚀 Check for App Update</button>
+      <button class="drawer-item" onclick="closeDrawer();openGoalsModal();">🏆 Savings Goals</button>
+      <button class="drawer-item" onclick="closeDrawer();openDebtsModal();">🤝 Udhar / Debt Tracker</button>
+      <button class="drawer-item" onclick="closeDrawer();openRecurringModal();">🔁 Bills & SIP Reminders</button>
+      <button class="drawer-item" onclick="closeDrawer();openPinModal();">🔐 PIN / App Lock</button>
       <button class="drawer-item" onclick="closeDrawer();openPrefs();">⚙️ Preferences</button>
       <button class="drawer-item" onclick="closeDrawer();exportCSV();">📄 Export CSV Report</button>
       <button class="drawer-item" onclick="closeDrawer();exportBackup();">💾 Backup (JSON)</button>
       <button class="drawer-item" onclick="closeDrawer();triggerRestore();">📥 Restore Backup</button>
       <button class="drawer-item" onclick="closeDrawer();resetOnboarding();">🔄 Onboarding</button>
+      <button class="drawer-item" onclick="closeDrawer();logoutUser();">🚪 Logout / Switch Account</button>
       <button class="drawer-item" style="color:var(--expense);" onclick="closeDrawer();deleteAllData();">🗑️ Delete & Reset</button>
       <input id="restoreFile" type="file" accept=".json" class="hidden" onchange="restoreBackup(event)" />
     </aside>
@@ -454,6 +608,9 @@
   </div>
 
   <script>
+    const APP_VERSION = '1.3.1';
+    const DEFAULT_VERSION_URL = 'https://raw.githubusercontent.com/mani2009op/MyMoney-App/main/version.json';
+
     const CURRENCIES = [
       { code: 'INR', symbol: '₹', name: 'Indian Rupee' },
       { code: 'USD', symbol: '$', name: 'US Dollar' },
@@ -463,38 +620,68 @@
     ];
 
     const DEFAULT_CATS = [
-      { id: 'food', name: 'Food', icon: '🍔', type: 'expense' },
-      { id: 'bills', name: 'Bills', icon: '💡', type: 'expense' },
-      { id: 'transport', name: 'Transport', icon: '🚌', type: 'expense' },
-      { id: 'shopping', name: 'Shopping', icon: '🛍️', type: 'expense' },
-      { id: 'health', name: 'Health', icon: '🩺', type: 'expense' },
-      { id: 'edu', name: 'Education', icon: '📚', type: 'expense' },
-      { id: 'home', name: 'Home', icon: '🏠', type: 'expense' },
-      { id: 'ent', name: 'Entertainment', icon: '🎬', type: 'expense' },
-      { id: 'salary', name: 'Salary', icon: '💼', type: 'income' },
-      { id: 'gift', name: 'Gift', icon: '🎁', type: 'income' }
+      { id: 'food', name: 'Food', icon: '🍔', type: 'expense', bucket: 'needs' },
+      { id: 'bills', name: 'Bills', icon: '💡', type: 'expense', bucket: 'needs' },
+      { id: 'transport', name: 'Transport', icon: '🚌', type: 'expense', bucket: 'needs' },
+      { id: 'shopping', name: 'Shopping', icon: '🛍️', type: 'expense', bucket: 'wants' },
+      { id: 'health', name: 'Health', icon: '🩺', type: 'expense', bucket: 'needs' },
+      { id: 'edu', name: 'Education', icon: '📚', type: 'expense', bucket: 'needs' },
+      { id: 'home', name: 'Home', icon: '🏠', type: 'expense', bucket: 'needs' },
+      { id: 'ent', name: 'Entertainment', icon: '🎬', type: 'expense', bucket: 'wants' },
+      { id: 'loan', name: 'Loan / EMI', icon: '🏦', type: 'expense', bucket: 'needs' },
+      { id: 'ppf', name: 'PPF Saving', icon: '🛡️', type: 'income', bucket: 'savings' },
+      { id: 'sip', name: 'SIP Mutual Fund', icon: '📈', type: 'income', bucket: 'savings' },
+      { id: 'rd', name: 'RD / FD Saving', icon: '🏛️', type: 'income', bucket: 'savings' },
+      { id: 'salary', name: 'Salary', icon: '💼', type: 'income', bucket: 'income' },
+      { id: 'gift', name: 'Gift', icon: '🎁', type: 'income', bucket: 'income' }
     ];
 
     const STORAGE_KEY = 'mymoney_v1_state';
+    const AUTH_KEY = 'mymoney_auth_v1';
     let state = loadState();
+    let auth = loadAuth();
+    let authMode = 'signin';
     let activeTab = 'records';
     let filterMode = 'all';
     let selectedObCurrency = state.settings.currencySymbol || '₹';
     let txDraft = {};
+    let enteredPin = '';
+    let unlocked = false;
 
     function defaultState() {
       const now = new Date();
       return {
         onboarded: false,
         month: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`,
-        settings: { currencySymbol: '₹', decimals: 2, showNotes: true, crash: true },
+        settings: {
+          currencySymbol: '₹',
+          decimals: 2,
+          showNotes: true,
+          crash: true,
+          pinEnabled: false,
+          pinCode: '',
+          dailyLimit: 0,
+          incomeFirstStrict: false,
+          updateUrl: DEFAULT_VERSION_URL,
+          lastBackupAt: 0,
+          backupSnoozeUntil: 0
+        },
         accounts: [
           { id: 'cash', name: 'Cash', initial: 0 },
           { id: 'card', name: 'Card', initial: 0 },
           { id: 'savings', name: 'Savings', initial: 0 }
         ],
         categories: [...DEFAULT_CATS],
-        budgets: { food: 4000, transport: 1500, shopping: 3000 },
+        budgets: { food: 4000, transport: 1500, shopping: 3000, loan: 5000 },
+        recurring: [
+          { id: 'r_sip', title: 'Monthly SIP', amount: 1000, type: 'income', categoryId: 'sip', accountId: 'savings', dayOfMonth: 5, autoAdd: false, lastAddedMonth: '' },
+          { id: 'r_ppf', title: 'PPF Contribution', amount: 2000, type: 'income', categoryId: 'ppf', accountId: 'savings', dayOfMonth: 10, autoAdd: false, lastAddedMonth: '' },
+          { id: 'r_loan', title: 'Loan / EMI Reminder', amount: 2500, type: 'expense', categoryId: 'loan', accountId: 'card', dayOfMonth: 15, autoAdd: false, lastAddedMonth: '' }
+        ],
+        goals: [
+          { id: 'g_emerg', name: 'Emergency Fund', target: 50000, saved: 10000, icon: '🛡️' }
+        ],
+        debts: [],
         transactions: []
       };
     }
@@ -503,7 +690,21 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
-        return { ...defaultState(), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        const def = defaultState();
+        const mergedCats = [...def.categories];
+        (parsed.categories || []).forEach(c => {
+          if (!mergedCats.some(m => m.id === c.id)) mergedCats.push(c);
+        });
+        return {
+          ...def,
+          ...parsed,
+          settings: { ...def.settings, ...(parsed.settings || {}) },
+          categories: mergedCats,
+          recurring: Array.isArray(parsed.recurring) ? parsed.recurring : def.recurring,
+          goals: Array.isArray(parsed.goals) ? parsed.goals : def.goals,
+          debts: Array.isArray(parsed.debts) ? parsed.debts : def.debts
+        };
       } catch {
         return defaultState();
       }
@@ -511,6 +712,130 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    /* ============================================================
+       LOGIN / SIGNUP / GUEST INTERFACE
+       ============================================================ */
+    function loadAuth() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (!raw) return { loggedIn: false, currentUser: null, users: [] };
+        return { loggedIn: false, currentUser: null, users: [], ...JSON.parse(raw) };
+      } catch {
+        return { loggedIn: false, currentUser: null, users: [] };
+      }
+    }
+
+    function saveAuth() {
+      localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+    }
+
+    function checkLoginScreen() {
+      const scr = document.getElementById('loginScreen');
+      const info = document.getElementById('drawerUserInfo');
+      if (auth.loggedIn && auth.currentUser) {
+        scr.classList.add('hidden');
+        info.textContent = `${auth.currentUser.name} (${auth.currentUser.identifier})`;
+      } else {
+        scr.classList.remove('hidden');
+        renderSavedProfiles();
+      }
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabSignIn').classList.toggle('active', mode === 'signin');
+      document.getElementById('tabSignUp').classList.toggle('active', mode === 'signup');
+      document.getElementById('authNameWrap').classList.toggle('hidden', mode !== 'signup');
+      document.getElementById('authSubmitBtn').textContent = mode === 'signup' ? 'CREATE ACCOUNT' : 'SIGN IN';
+      document.getElementById('authError').textContent = '';
+    }
+
+    function renderSavedProfiles() {
+      const box = document.getElementById('savedProfilesBox');
+      const list = document.getElementById('savedProfilesList');
+      if (!auth.users || !auth.users.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      list.innerHTML = auth.users.map((u, idx) => `
+        <div class="card row" style="margin:0;padding:10px 12px;cursor:pointer;" onclick="quickLogin(${idx})">
+          <div>
+            <strong>👤 ${u.name}</strong>
+            <div style="font-size:11px;color:var(--muted);">${u.identifier}</div>
+          </div>
+          <span style="color:var(--gold);font-size:12px;font-weight:700;">Login →</span>
+        </div>
+      `).join('');
+    }
+
+    function quickLogin(idx) {
+      const u = auth.users[idx];
+      if (!u) return;
+      auth.loggedIn = true;
+      auth.currentUser = { name: u.name, identifier: u.identifier };
+      saveAuth();
+      checkLoginScreen();
+      checkOnboarding();
+    }
+
+    function submitAuth() {
+      const name = (document.getElementById('authName').value || '').trim();
+      const identifier = (document.getElementById('authId').value || '').trim().toLowerCase();
+      const password = (document.getElementById('authPass').value || '').trim();
+      const errEl = document.getElementById('authError');
+
+      if (!identifier || !password) {
+        errEl.textContent = 'Email/Mobile aur Password dono bhariye.';
+        return;
+      }
+
+      if (authMode === 'signup') {
+        if (!name) {
+          errEl.textContent = 'Apna naam likhiye.';
+          return;
+        }
+        const exists = auth.users.find(u => u.identifier === identifier);
+        if (exists) {
+          errEl.textContent = 'Yeh account pehle se bana hai. Sign In karein.';
+          return;
+        }
+        const userObj = { name, identifier, password };
+        auth.users.push(userObj);
+        auth.loggedIn = true;
+        auth.currentUser = { name, identifier };
+        saveAuth();
+        checkLoginScreen();
+        checkOnboarding();
+      } else {
+        const found = auth.users.find(u => u.identifier === identifier && u.password === password);
+        if (!found) {
+          errEl.textContent = 'Account nahi mila ya password galat hai. Pehle Create Account karein.';
+          return;
+        }
+        auth.loggedIn = true;
+        auth.currentUser = { name: found.name, identifier: found.identifier };
+        saveAuth();
+        checkLoginScreen();
+        checkOnboarding();
+      }
+    }
+
+    function continueAsGuest() {
+      auth.loggedIn = true;
+      auth.currentUser = { name: 'Guest User', identifier: 'Offline Mode' };
+      saveAuth();
+      checkLoginScreen();
+      checkOnboarding();
+    }
+
+    function logoutUser() {
+      auth.loggedIn = false;
+      auth.currentUser = null;
+      saveAuth();
+      checkLoginScreen();
     }
 
     function fmt(n) {
@@ -550,7 +875,7 @@
     }
 
     function cycleFilter() {
-      const order = ['all', 'expense', 'income', 'transfer'];
+      const order = ['all', 'income', 'expense', 'transfer'];
       filterMode = order[(order.indexOf(filterMode) + 1) % order.length];
       const badge = document.getElementById('filterBadge');
       if (filterMode === 'all') {
@@ -570,10 +895,437 @@
     }
     function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
 
+    /* ============================================================
+       IN-APP OTA UPDATE SYSTEM
+       ============================================================ */
+    function isNewerVersion(remote, local) {
+      const r = String(remote || '0').split('.').map(Number);
+      const l = String(local || '0').split('.').map(Number);
+      for (let i = 0; i < Math.max(r.length, l.length); i++) {
+        const rv = r[i] || 0;
+        const lv = l[i] || 0;
+        if (rv > lv) return true;
+        if (rv < lv) return false;
+      }
+      return false;
+    }
+
+    function getCapacitorUpdater() {
+      try {
+        return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorUpdater;
+      } catch {
+        return null;
+      }
+    }
+
+    async function notifyAppReady() {
+      const updater = getCapacitorUpdater();
+      if (updater && typeof updater.notifyAppReady === 'function') {
+        try { await updater.notifyAppReady(); } catch {}
+      }
+    }
+
+    async function checkForInAppUpdate(manual = false) {
+      const url = (state.settings.updateUrl || DEFAULT_VERSION_URL).trim();
+      if (!url) {
+        if (manual) alert('Update Manifest URL set nahi hai.');
+        return;
+      }
+      try {
+        const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const info = await res.json();
+        if (isNewerVersion(info.version, APP_VERSION)) {
+          showUpdatePopup(info);
+        } else if (manual) {
+          openModal(`
+            <h3>App Up to Date</h3>
+            <p style="color:var(--muted);font-size:13px;margin:10px 0;">Aap pehle se latest version <strong>v${APP_VERSION}</strong> use kar rahe hain.</p>
+            <button class="btn" style="width:100%;" onclick="closeModal()">OK</button>
+          `);
+        }
+      } catch {
+        if (manual) {
+          openModal(`
+            <h3>Update Check</h3>
+            <p style="color:var(--muted);font-size:13px;margin:10px 0;">Abhi server se version check nahi ho paaya. Current version: <strong>v${APP_VERSION}</strong>.</p>
+            <button class="btn" style="width:100%;" onclick="closeModal()">Close</button>
+          `);
+        }
+      }
+    }
+
+    function showUpdatePopup(info) {
+      const notes = (info.notes || 'New features & improvements').replace(/</g, '&lt;');
+      openModal(`
+        <div class="row">
+          <h3>🚀 New Update Available!</h3>
+          <span class="filter-pill">v${info.version}</span>
+        </div>
+        <p style="color:var(--muted);font-size:13px;margin:10px 0;">Current: v${APP_VERSION} → New: <strong>v${info.version}</strong></p>
+        <div class="card" style="font-size:13px;">${notes}</div>
+        <div id="otaStatus" style="font-size:12px;color:var(--gold);margin:8px 0;"></div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn secondary" onclick="closeModal()">Baad Mein</button>
+          <button id="otaBtn" class="btn" onclick='installInAppUpdate(${JSON.stringify(info.url || "")}, ${JSON.stringify(info.version || "")})'>Update Now (In-App)</button>
+        </div>
+      `);
+    }
+
+    async function installInAppUpdate(bundleUrl, version) {
+      const statusEl = document.getElementById('otaStatus');
+      const btnEl = document.getElementById('otaBtn');
+      const updater = getCapacitorUpdater();
+
+      if (!updater || typeof updater.download !== 'function') {
+        statusEl.textContent = 'OTA plugin sirf installed Android APK ke andar kaam karta hai.';
+        return;
+      }
+
+      try {
+        if (btnEl) btnEl.disabled = true;
+        statusEl.textContent = 'Downloading update inside app... Please wait...';
+        const bundle = await updater.download({ url: bundleUrl, version: version });
+        statusEl.textContent = 'Applying update & restarting app...';
+        await updater.set({ id: bundle.id });
+      } catch (e) {
+        if (btnEl) btnEl.disabled = false;
+        statusEl.textContent = 'Update download failed: ' + (e && e.message ? e.message : 'Check internet / ota zip');
+      }
+    }
+
+    /* PIN Lock */
+    function checkPinLock() {
+      const scr = document.getElementById('pinScreen');
+      if (state.settings.pinEnabled && state.settings.pinCode && !unlocked) {
+        enteredPin = '';
+        updatePinDots();
+        document.getElementById('pinError').textContent = '';
+        scr.classList.remove('hidden');
+      } else {
+        scr.classList.add('hidden');
+      }
+    }
+
+    function updatePinDots() {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('pd' + i).classList.toggle('filled', i < enteredPin.length);
+      }
+    }
+
+    function pressPin(d) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += d;
+      updatePinDots();
+      if (enteredPin.length === 4) {
+        if (enteredPin === state.settings.pinCode) {
+          unlocked = true;
+          checkPinLock();
+        } else {
+          document.getElementById('pinError').textContent = 'Wrong PIN. Try again.';
+          setTimeout(() => { enteredPin = ''; updatePinDots(); }, 250);
+        }
+      }
+    }
+
+    function clearPin() { enteredPin = ''; updatePinDots(); }
+    function backspacePin() { enteredPin = enteredPin.slice(0, -1); updatePinDots(); }
+
+    function openPinModal() {
+      openModal(`
+        <h3>PIN / App Lock</h3>
+        <div class="card" style="margin-top:10px;">
+          <label class="row" style="cursor:pointer;">
+            <span>Enable 4-Digit PIN on launch</span>
+            <input type="checkbox" id="pinEnableChk" ${state.settings.pinEnabled ? 'checked' : ''} style="width:auto;" />
+          </label>
+        </div>
+        <label class="field-label">4-Digit PIN</label>
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" value="${state.settings.pinCode || ''}" placeholder="e.g. 1234" />
+        <div class="row" style="margin-top:14px;">
+          <button class="btn secondary" onclick="unlocked=false;closeModal();checkPinLock();">Lock Now</button>
+          <button class="btn" onclick="savePinSettings()">Save PIN</button>
+        </div>
+      `);
+    }
+
+    function savePinSettings() {
+      const enabled = document.getElementById('pinEnableChk').checked;
+      const pin = document.getElementById('pinInput').value.trim();
+      if (enabled && !/^\d{4}$/.test(pin)) {
+        return alert('Please enter a valid 4-digit numeric PIN.');
+      }
+      state.settings.pinEnabled = enabled;
+      state.settings.pinCode = pin;
+      unlocked = true;
+      saveState();
+      closeModal();
+    }
+
+    /* Auto 7-Day Backup Reminder */
+    function checkBackupReminder() {
+      const banner = document.getElementById('backupBanner');
+      if (!state.onboarded || !state.transactions.length) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const now = Date.now();
+      const sevenDays = 7 * 24 * 60 * 60 * 1000;
+      const last = Number(state.settings.lastBackupAt || 0);
+      const snooze = Number(state.settings.backupSnoozeUntil || 0);
+      if (now > snooze && (now - last) > sevenDays) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function snoozeBackupReminder() {
+      state.settings.backupSnoozeUntil = Date.now() + (24 * 60 * 60 * 1000);
+      saveState();
+      checkBackupReminder();
+    }
+
+    /* Savings Goals */
+    function openGoalsModal() {
+      const list = state.goals.map(g => {
+        const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+        return `
+          <div class="card">
+            <div class="row">
+              <strong>${g.icon || '🏆'} ${g.name}</strong>
+              <span style="font-size:12px;color:var(--gold);">${pct}%</span>
+            </div>
+            <div class="row" style="font-size:12px;color:var(--muted);margin-top:4px;">
+              <span>Saved: ${fmt(g.saved)}</span>
+              <span>Target: ${fmt(g.target)}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+            <div class="row" style="margin-top:10px;">
+              <button class="btn sm" onclick="addMoneyToGoal('${g.id}')">+ Add Money</button>
+              <button class="btn sm danger" onclick="deleteGoal('${g.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="row">
+          <h3>🏆 Savings Goals</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div style="margin-top:10px;">${list || '<div style="color:var(--muted);font-size:13px;">No savings goals yet.</div>'}</div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+        <h4>Create New Goal</h4>
+        <label class="field-label">Goal Name (e.g. Laptop, Bike, Emergency)</label>
+        <input id="goalName" placeholder="e.g. New Laptop" />
+        <div class="row">
+          <div style="flex:1;"><label class="field-label">Target Amount</label><input id="goalTarget" type="number" placeholder="40000" /></div>
+          <div style="flex:1;"><label class="field-label">Already Saved</label><input id="goalSaved" type="number" value="0" /></div>
+        </div>
+        <button class="btn" style="width:100%;margin-top:12px;" onclick="saveNewGoal()">Create Goal</button>
+      `);
+    }
+
+    function saveNewGoal() {
+      const name = document.getElementById('goalName').value.trim();
+      const target = Number(document.getElementById('goalTarget').value || 0);
+      const saved = Number(document.getElementById('goalSaved').value || 0);
+      if (!name || target <= 0) return alert('Goal name aur target amount sahi daalein.');
+      state.goals.push({ id: 'g_' + Date.now(), name, target, saved, icon: '🎯' });
+      saveState();
+      openGoalsModal();
+    }
+
+    function addMoneyToGoal(id) {
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      const add = Number(prompt(`Add amount to "${g.name}" (${state.settings.currencySymbol}):`, '500') || 0);
+      if (add > 0) {
+        g.saved = Number(g.saved || 0) + add;
+        saveState();
+        openGoalsModal();
+      }
+    }
+
+    function deleteGoal(id) {
+      state.goals = state.goals.filter(x => x.id !== id);
+      saveState();
+      openGoalsModal();
+    }
+
+    /* Udhar / Debt Tracker */
+    function openDebtsModal() {
+      const list = state.debts.map(d => `
+        <div class="card row">
+          <div>
+            <strong>${d.person}</strong>
+            <div style="font-size:12px;color:${d.kind === 'lent' ? 'var(--income)' : 'var(--expense)'};">
+              ${d.kind === 'lent' ? 'Lena hai (To Receive)' : 'Dena hai (To Pay)'} • ${fmt(d.amount)}
+            </div>
+            ${d.note ? `<div style="font-size:11px;color:var(--muted);">${d.note}</div>` : ''}
+          </div>
+          <button class="btn sm secondary" onclick="settleDebt('${d.id}')">Settle ✓</button>
+        </div>
+      `).join('');
+
+      openModal(`
+        <div class="row">
+          <h3>🤝 Udhar / Debt Tracker</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div style="margin-top:10px;">${list || '<div style="color:var(--muted);font-size:13px;">Koi pending udhar nahi hai.</div>'}</div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+        <h4>Add Entry</h4>
+        <div class="row">
+          <div style="flex:1;"><label class="field-label">Person Name</label><input id="debtPerson" placeholder="e.g. Rahul" /></div>
+          <div style="flex:1;"><label class="field-label">Type</label><select id="debtKind"><option value="lent">Maine Diya (Lena hai)</option><option value="borrowed">Maine Liya (Dena hai)</option></select></div>
+        </div>
+        <div class="row">
+          <div style="flex:1;"><label class="field-label">Amount</label><input id="debtAmt" type="number" placeholder="500" /></div>
+          <div style="flex:1;"><label class="field-label">Note</label><input id="debtNote" placeholder="Optional" /></div>
+        </div>
+        <button class="btn" style="width:100%;margin-top:12px;" onclick="saveDebt()">Add Udhar</button>
+      `);
+    }
+
+    function saveDebt() {
+      const person = document.getElementById('debtPerson').value.trim();
+      const kind = document.getElementById('debtKind').value;
+      const amount = Number(document.getElementById('debtAmt').value || 0);
+      const note = document.getElementById('debtNote').value.trim();
+      if (!person || amount <= 0) return alert('Person name aur amount daalein.');
+      state.debts.push({ id: 'd_' + Date.now(), person, kind, amount, note });
+      saveState();
+      openDebtsModal();
+    }
+
+    function settleDebt(id) {
+      state.debts = state.debts.filter(x => x.id !== id);
+      saveState();
+      openDebtsModal();
+    }
+
+    /* Recurring Bills & SIP Auto-Add */
+    function processAutoRecurring() {
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const day = now.getDate();
+      let changed = false;
+
+      state.recurring.forEach(r => {
+        if (r.autoAdd && day >= Number(r.dayOfMonth || 1) && r.lastAddedMonth !== ym) {
+          const dd = String(Math.min(28, Number(r.dayOfMonth || 1))).padStart(2, '0');
+          state.transactions.push({
+            id: 'rec_' + r.id + '_' + ym,
+            type: r.type,
+            amount: Number(r.amount),
+            categoryId: r.categoryId,
+            accountId: r.accountId,
+            date: `${ym}-${dd}`,
+            note: `Auto: ${r.title}`
+          });
+          r.lastAddedMonth = ym;
+          changed = true;
+        }
+      });
+      if (changed) saveState();
+    }
+
+    function openRecurringModal() {
+      const listHtml = state.recurring.map(r => {
+        const cat = getCat(r.categoryId);
+        const already = r.lastAddedMonth === state.month;
+        return `
+          <div class="card">
+            <div class="row">
+              <div>
+                <strong>${cat.icon} ${r.title}</strong>
+                <div style="font-size:12px;color:var(--muted);">Day ${r.dayOfMonth} • ${fmt(r.amount)} • ${r.autoAdd ? 'Auto-Add ON' : 'Reminder'}</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn sm ${already ? 'secondary' : ''}" onclick="addRecurringNow('${r.id}')">${already ? 'Added' : '+ Add'}</button>
+                <button class="btn sm danger" onclick="deleteRecurring('${r.id}')">✕</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const catOpts = state.categories.filter(c => c.type !== 'transfer').map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+      const accOpts = state.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+
+      openModal(`
+        <div class="row">
+          <h3>Bills & SIP Reminders</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div style="margin-top:10px;">${listHtml || '<div style="color:var(--muted);font-size:13px;">No recurring rules yet.</div>'}</div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+        <h4>Add New Rule</h4>
+        <label class="field-label">Title (e.g. SIP, PPF, Rent, Loan EMI)</label>
+        <input id="recTitle" placeholder="e.g. HDFC SIP" />
+        <div class="row">
+          <div style="flex:1;"><label class="field-label">Amount</label><input id="recAmt" type="number" placeholder="1000" /></div>
+          <div style="flex:1;"><label class="field-label">Day (1-28)</label><input id="recDay" type="number" min="1" max="28" value="5" /></div>
+        </div>
+        <div class="row">
+          <div style="flex:1;"><label class="field-label">Type</label><select id="recType"><option value="income">Income / Saving</option><option value="expense">Expense / Loan</option></select></div>
+          <div style="flex:1;"><label class="field-label">Category</label><select id="recCat">${catOpts}</select></div>
+        </div>
+        <label class="field-label">Account</label>
+        <select id="recAcc">${accOpts}</select>
+        <label class="row" style="margin-top:10px;cursor:pointer;">
+          <span>Auto-add on due date</span>
+          <input type="checkbox" id="recAuto" style="width:auto;" />
+        </label>
+        <button class="btn" style="width:100%;margin-top:12px;" onclick="saveRecurring()">Save Rule</button>
+      `);
+    }
+
+    function saveRecurring() {
+      const title = document.getElementById('recTitle').value.trim();
+      const amount = Number(document.getElementById('recAmt').value || 0);
+      const dayOfMonth = Math.min(28, Math.max(1, Number(document.getElementById('recDay').value || 1)));
+      const type = document.getElementById('recType').value;
+      const categoryId = document.getElementById('recCat').value;
+      const accountId = document.getElementById('recAcc').value;
+      const autoAdd = document.getElementById('recAuto').checked;
+      if (!title || amount <= 0) return alert('Enter valid title and amount.');
+      state.recurring.push({ id: 'rec_' + Date.now(), title, amount, dayOfMonth, type, categoryId, accountId, autoAdd, lastAddedMonth: '' });
+      saveState();
+      openRecurringModal();
+    }
+
+    function addRecurringNow(id) {
+      const r = state.recurring.find(x => x.id === id);
+      if (!r) return;
+      const dd = String(r.dayOfMonth || 1).padStart(2, '0');
+      state.transactions.push({
+        id: 'tx_' + Date.now(),
+        type: r.type,
+        amount: Number(r.amount),
+        categoryId: r.categoryId,
+        accountId: r.accountId,
+        date: `${state.month}-${dd}`,
+        note: `Recurring: ${r.title}`
+      });
+      r.lastAddedMonth = state.month;
+      saveState();
+      render();
+      openRecurringModal();
+    }
+
+    function deleteRecurring(id) {
+      state.recurring = state.recurring.filter(x => x.id !== id);
+      saveState();
+      openRecurringModal();
+    }
+
     /* Onboarding */
     function checkOnboarding() {
       const ob = document.getElementById('onboarding');
-      if (!state.onboarded) {
+      if (auth.loggedIn && !state.onboarded) {
         ob.classList.remove('hidden');
         goObStep(1);
         renderCurrencies();
@@ -610,6 +1362,7 @@
       state.onboarded = true;
       saveState();
       checkOnboarding();
+      checkBackupReminder();
       render();
     }
 
@@ -623,13 +1376,14 @@
       ];
       state.transactions = [
         { id: 't1', type: 'income', amount: 45000, categoryId: 'salary', accountId: 'savings', date: `${state.month}-01`, note: 'Monthly Salary' },
-        { id: 't2', type: 'expense', amount: 1250, categoryId: 'food', accountId: 'card', date: `${state.month}-03`, note: 'Groceries & Snacks' },
-        { id: 't3', type: 'expense', amount: 650, categoryId: 'transport', accountId: 'cash', date: `${state.month}-05`, note: 'Fuel & Metro' },
-        { id: 't4', type: 'expense', amount: 2200, categoryId: 'shopping', accountId: 'card', date: `${state.month}-08`, note: 'Running Shoes' },
+        { id: 't2', type: 'income', amount: 2500, categoryId: 'sip', accountId: 'savings', date: `${state.month}-05`, note: 'Nifty 50 SIP' },
+        { id: 't3', type: 'expense', amount: 1250, categoryId: 'food', accountId: 'card', date: `${state.month}-03`, note: 'Groceries & Snacks' },
+        { id: 't4', type: 'expense', amount: 3200, categoryId: 'loan', accountId: 'card', date: `${state.month}-08`, note: 'Bike EMI' },
         { id: 't5', type: 'transfer', amount: 5000, accountId: 'savings', toAccountId: 'card', date: `${state.month}-10`, note: 'Card Top-up' }
       ];
       saveState();
       checkOnboarding();
+      checkBackupReminder();
       render();
     }
 
@@ -662,7 +1416,7 @@
     }
 
     function getCat(id) {
-      return state.categories.find(c => c.id === id) || { name: 'General', icon: '💸' };
+      return state.categories.find(c => c.id === id) || { name: 'General', icon: '💸', bucket: 'needs' };
     }
 
     function getAcc(id) {
@@ -671,25 +1425,67 @@
 
     /* Main Renderer */
     function render() {
+      document.getElementById('appVerPill').textContent = 'v' + APP_VERSION;
       document.getElementById('monthLabel').textContent = monthName(state.month);
 
       const monthTxs = getMonthTransactions();
-      const totalExp = monthTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
       const totalInc = monthTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+      const totalExp = monthTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+      const remaining = totalInc - totalExp;
 
-      document.getElementById('sumExpense').textContent = fmt(totalExp);
       document.getElementById('sumIncome').textContent = fmt(totalInc);
-      document.getElementById('sumTotal').textContent = fmt(totalInc - totalExp);
+      document.getElementById('sumExpense').textContent = fmt(totalExp);
+      const remEl = document.getElementById('sumTotal');
+      remEl.textContent = fmt(remaining);
+      remEl.className = 'summary-val ' + (remaining < 0 ? 'c-exp' : 'c-tot');
 
       const content = document.getElementById('content');
-      if (activeTab === 'records') renderRecords(content, monthTxs);
-      else if (activeTab === 'analysis') renderAnalysis(content, monthTxs, totalExp);
+      if (activeTab === 'records') renderRecords(content, monthTxs, totalInc, totalExp);
+      else if (activeTab === 'analysis') renderAnalysis(content, monthTxs, totalExp, totalInc);
       else if (activeTab === 'budgets') renderBudgets(content, monthTxs);
       else if (activeTab === 'accounts') renderAccounts(content);
       else if (activeTab === 'categories') renderCategories(content);
     }
 
-    function renderRecords(el, monthTxs) {
+    function renderRecords(el, monthTxs, totalInc, totalExp) {
+      // Total Income First Progress Card
+      const spentPct = totalInc > 0 ? Math.min(100, Math.round((totalExp / totalInc) * 100)) : (totalExp > 0 ? 100 : 0);
+      const overIncome = totalExp > totalInc;
+      const incomeMeterCard = `
+        <div class="card">
+          <div class="row" style="font-size:12px;">
+            <span><strong>Income-First Meter:</strong> ${totalInc > 0 ? spentPct + '% of Income spent' : 'Pehle Total Income add karein'}</span>
+            <span class="${overIncome ? 'c-exp' : 'c-inc'}" style="font-weight:700;">
+              ${totalInc > 0 ? (overIncome ? 'Over Income!' : 'Left: ' + fmt(totalInc - totalExp)) : '+ Income'}
+            </span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${spentPct}%;background:${overIncome ? 'var(--expense)' : 'var(--income)'};"></div>
+          </div>
+        </div>
+      `;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const todaySpent = state.transactions
+        .filter(t => t.type === 'expense' && t.date === today)
+        .reduce((s, t) => s + Number(t.amount), 0);
+      const dailyLimit = Number(state.settings.dailyLimit || 0);
+
+      let dailyCard = '';
+      if (dailyLimit > 0) {
+        const pct = Math.min(100, (todaySpent / dailyLimit) * 100);
+        const over = todaySpent > dailyLimit;
+        dailyCard = `
+          <div class="card">
+            <div class="row" style="font-size:12px;">
+              <span>Aaj ka Kharch: <strong class="${over ? 'c-exp' : ''}">${fmt(todaySpent)}</strong></span>
+              <span style="color:var(--muted);">Daily Limit: ${fmt(dailyLimit)}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${over ? 'var(--expense)' : 'var(--gold)'};"></div></div>
+          </div>
+        `;
+      }
+
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       const filtered = monthTxs.filter(t => {
         if (filterMode !== 'all' && t.type !== filterMode) return false;
@@ -702,7 +1498,7 @@
       });
 
       if (!filtered.length) {
-        el.innerHTML = `<div class="empty"><div class="ico">📭</div><div>No records for ${monthName(state.month)}</div><div style="font-size:12px;margin-top:6px;">Tap + to add your first entry</div></div>`;
+        el.innerHTML = incomeMeterCard + dailyCard + `<div class="empty"><div class="ico">📭</div><div>No records for ${monthName(state.month)}</div><div style="font-size:12px;margin-top:6px;">Tap + to add Total Income first, then Expense</div></div>`;
         return;
       }
 
@@ -711,7 +1507,7 @@
         (groups[t.date] = groups[t.date] || []).push(t);
       });
 
-      el.innerHTML = Object.keys(groups).map(date => {
+      el.innerHTML = incomeMeterCard + dailyCard + Object.keys(groups).map(date => {
         const niceDate = new Date(date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
         const itemsHtml = groups[date].map(t => {
           if (t.type === 'transfer') {
@@ -746,22 +1542,51 @@
       }).join('');
     }
 
-    function renderAnalysis(el, monthTxs, totalExp) {
+    function renderAnalysis(el, monthTxs, totalExp, totalInc) {
       const expTxs = monthTxs.filter(t => t.type === 'expense');
+      const savTxs = monthTxs.filter(t => ['ppf', 'sip', 'rd'].includes(t.categoryId));
+      const totalSav = savTxs.reduce((s, t) => s + Number(t.amount), 0);
+
+      let needsAmt = 0;
+      let wantsAmt = 0;
+      const byCat = {};
+      expTxs.forEach(t => {
+        const amt = Number(t.amount);
+        byCat[t.categoryId] = (byCat[t.categoryId] || 0) + amt;
+        const cat = getCat(t.categoryId);
+        if (cat.bucket === 'wants') wantsAmt += amt;
+        else needsAmt += amt;
+      });
+
+      const base = Math.max(totalInc, totalExp + totalSav, 1);
+      const nPct = Math.round((needsAmt / base) * 100);
+      const wPct = Math.round((wantsAmt / base) * 100);
+      const sPct = Math.round((totalSav / base) * 100);
+
+      const ruleCard = `
+        <div class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <strong>50 / 30 / 20 Rule Check</strong>
+            <span style="font-size:11px;color:var(--muted);">Needs • Wants • Savings</span>
+          </div>
+          <div style="font-size:12px;margin-top:6px;" class="row"><span>Needs (Target 50%)</span><span>${fmt(needsAmt)} (${nPct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, nPct)}%;"></div></div>
+          <div style="font-size:12px;margin-top:8px;" class="row"><span>Wants (Target 30%)</span><span>${fmt(wantsAmt)} (${wPct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, wPct)}%;background:var(--transfer);"></div></div>
+          <div style="font-size:12px;margin-top:8px;" class="row"><span>PPF / SIP / RD Savings (Target 20%)</span><span>${fmt(totalSav)} (${sPct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, sPct)}%;background:var(--income);"></div></div>
+        </div>
+      `;
+
       if (!expTxs.length) {
-        el.innerHTML = `<div class="empty"><div class="ico">📊</div><div>No expense data to analyze this month</div></div>`;
+        el.innerHTML = ruleCard + `<div class="empty"><div class="ico">📊</div><div>No expense data to analyze this month</div></div>`;
         return;
       }
 
-      const byCat = {};
-      expTxs.forEach(t => {
-        byCat[t.categoryId] = (byCat[t.categoryId] || 0) + Number(t.amount);
-      });
-
       const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-      el.innerHTML = `
+      el.innerHTML = ruleCard + `
         <div class="card">
-          <div class="row"><strong>Expense Breakdown</strong><span class="c-exp" style="font-weight:700;">${fmt(totalExp)}</span></div>
+          <div class="row"><strong>Category Expense Breakdown</strong><span class="c-exp" style="font-weight:700;">${fmt(totalExp)}</span></div>
         </div>
         ${sorted.map(([catId, amt]) => {
           const cat = getCat(catId);
@@ -927,7 +1752,7 @@
         <label class="field-label">Type</label>
         <select id="catType">
           <option value="expense" ${cat.type === 'expense' ? 'selected' : ''}>Expense</option>
-          <option value="income" ${cat.type === 'income' ? 'selected' : ''}>Income</option>
+          <option value="income" ${cat.type === 'income' ? 'selected' : ''}>Income / Saving</option>
         </select>
         <div class="row" style="margin-top:14px;">
           ${id ? `<button class="btn danger" onclick="deleteCat('${id}')">Delete</button>` : '<span></span>'}
@@ -948,7 +1773,7 @@
         const c = getCat(id);
         c.name = name; c.icon = icon; c.type = type;
       } else {
-        state.categories.push({ id: 'cat_' + Date.now(), name, icon, type });
+        state.categories.push({ id: 'cat_' + Date.now(), name, icon, type, bucket: type === 'expense' ? 'needs' : 'savings' });
       }
       saveState();
       closeModal();
@@ -962,15 +1787,21 @@
       render();
     }
 
-    /* Transaction Modal & Calculator */
+    /* Transaction Modal & Calculator (TOTAL INCOME FIRST) */
     function openTxModal(editId) {
       const existing = editId ? state.transactions.find(t => t.id === editId) : null;
       const today = new Date().toISOString().slice(0, 10);
+      const monthTxs = getMonthTransactions();
+      const hasIncomeThisMonth = monthTxs.some(t => t.type === 'income');
+
+      const defaultType = hasIncomeThisMonth ? 'expense' : 'income';
+      const defaultCat = state.categories.find(c => c.type === defaultType)?.id || (defaultType === 'income' ? 'salary' : 'food');
+
       txDraft = existing ? { ...existing, expr: String(existing.amount) } : {
         id: null,
-        type: 'expense',
+        type: defaultType,
         expr: '0',
-        categoryId: state.categories.find(c => c.type === 'expense')?.id || 'food',
+        categoryId: defaultCat,
         accountId: state.accounts[0]?.id || 'cash',
         toAccountId: state.accounts[1]?.id || state.accounts[0]?.id || 'card',
         date: today.startsWith(state.month) ? today : `${state.month}-01`,
@@ -1010,6 +1841,17 @@
       const accOptions = state.accounts.map(a => `<option value="${a.id}" ${txDraft.accountId === a.id ? 'selected' : ''}>${a.name}</option>`).join('');
       const toAccOptions = state.accounts.map(a => `<option value="${a.id}" ${txDraft.toAccountId === a.id ? 'selected' : ''}>${a.name}</option>`).join('');
 
+      const monthTxs = getMonthTransactions();
+      const totalInc = monthTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+      const totalExp = monthTxs.filter(t => t.type === 'expense' && t.id !== txDraft.id).reduce((s, t) => s + Number(t.amount), 0);
+      const availableIncome = totalInc - totalExp;
+
+      const incomeHint = txDraft.type === 'expense'
+        ? `<div style="font-size:11px;color:${availableIncome > 0 ? 'var(--income)' : 'var(--expense)'};margin-top:4px;">
+             Available from Total Income: <strong>${fmt(availableIncome)}</strong>
+           </div>`
+        : '';
+
       openModal(`
         <div class="row">
           <h3>${txDraft.id ? 'Edit Record' : 'New Record'}</h3>
@@ -1017,10 +1859,12 @@
         </div>
 
         <div class="mode-tabs">
-          <button class="mode-tab ${txDraft.type === 'expense' ? 'active' : ''}" onclick="setTxType('expense')">EXPENSE</button>
-          <button class="mode-tab ${txDraft.type === 'income' ? 'active' : ''}" onclick="setTxType('income')">INCOME</button>
+          <button class="mode-tab ${txDraft.type === 'income' ? 'active' : ''}" onclick="setTxType('income')">1. INCOME</button>
+          <button class="mode-tab ${txDraft.type === 'expense' ? 'active' : ''}" onclick="setTxType('expense')">2. EXPENSE</button>
           <button class="mode-tab ${txDraft.type === 'transfer' ? 'active' : ''}" onclick="setTxType('transfer')">TRANSFER</button>
         </div>
+
+        ${incomeHint}
 
         <div class="calc-display">
           <span style="font-size:16px;color:var(--gold);">${state.settings.currencySymbol}</span>
@@ -1084,6 +1928,25 @@
         return alert('Source and destination accounts must be different');
       }
 
+      if (txDraft.type === 'expense') {
+        const targetMonth = (txDraft.date || state.month).slice(0, 7);
+        const mTxs = state.transactions.filter(t => t.date && t.date.startsWith(targetMonth) && t.id !== txDraft.id);
+        const mInc = mTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+        const mExp = mTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+
+        if (state.settings.incomeFirstStrict) {
+          if (mInc <= 0) {
+            return alert('Income-First Mode ON hai: Pehle is mahine ki Total Income add karein!');
+          }
+          if (mExp + amount > mInc) {
+            return alert(`Kharch Total Income (${fmt(mInc)}) se zyada ho raha hai! Remaining income sirf ${fmt(mInc - mExp)} hai.`);
+          }
+        } else if (mInc > 0 && (mExp + amount > mInc)) {
+          const ok = confirm(`Warning: Yeh kharch aapki Total Income (${fmt(mInc)}) ko cross kar jayega. Phir bhi save karein?`);
+          if (!ok) return;
+        }
+      }
+
       const record = {
         id: txDraft.id || 'tx_' + Date.now(),
         type: txDraft.type,
@@ -1127,7 +1990,17 @@
           <option value="0" ${state.settings.decimals === 0 ? 'selected' : ''}>0 (e.g. ₹100)</option>
           <option value="2" ${state.settings.decimals === 2 ? 'selected' : ''}>2 (e.g. ₹100.00)</option>
         </select>
+        <label class="field-label">Daily Expense Limit (0 = Off)</label>
+        <input id="prefDaily" type="number" value="${state.settings.dailyLimit || 0}" />
+        <label class="field-label">In-App Update Check URL (version.json)</label>
+        <input id="prefUpdateUrl" value="${state.settings.updateUrl || DEFAULT_VERSION_URL}" />
         <div class="card" style="margin-top:12px;">
+          <label class="row" style="cursor:pointer;">
+            <span>Strict Income-First Lock (Block expense > income)</span>
+            <input type="checkbox" id="prefIncStrict" ${state.settings.incomeFirstStrict ? 'checked' : ''} style="width:auto;" />
+          </label>
+        </div>
+        <div class="card" style="margin-top:8px;">
           <label class="row" style="cursor:pointer;">
             <span>Show notes in transaction list</span>
             <input type="checkbox" id="prefNotes" ${state.settings.showNotes ? 'checked' : ''} style="width:auto;" />
@@ -1143,6 +2016,9 @@
     function savePrefs() {
       state.settings.currencySymbol = document.getElementById('prefCurr').value;
       state.settings.decimals = Number(document.getElementById('prefDec').value);
+      state.settings.dailyLimit = Number(document.getElementById('prefDaily').value || 0);
+      state.settings.updateUrl = document.getElementById('prefUpdateUrl').value.trim() || DEFAULT_VERSION_URL;
+      state.settings.incomeFirstStrict = document.getElementById('prefIncStrict').checked;
       state.settings.showNotes = document.getElementById('prefNotes').checked;
       saveState();
       closeModal();
@@ -1165,6 +2041,9 @@
     }
 
     function exportBackup() {
+      state.settings.lastBackupAt = Date.now();
+      saveState();
+      checkBackupReminder();
       downloadFile(`MyMoney_Backup_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 2), 'application/json');
     }
 
@@ -1195,7 +2074,9 @@
       if (confirm('Are you sure you want to delete all data and reset the app?')) {
         localStorage.removeItem(STORAGE_KEY);
         state = defaultState();
+        unlocked = false;
         checkOnboarding();
+        checkBackupReminder();
         render();
       }
     }
@@ -1209,8 +2090,14 @@
     }
 
     // Boot
+    notifyAppReady();
+    processAutoRecurring();
+    checkLoginScreen();
     checkOnboarding();
+    checkPinLock();
+    checkBackupReminder();
     render();
+    setTimeout(() => checkForInAppUpdate(false), 2500);
   </script>
 </body>
 </html>
